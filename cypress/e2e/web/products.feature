@@ -16,21 +16,18 @@ Feature: Gerenciamento de Produtos
     Then o produto deve aparecer na lista
 
 @CT07
-  Scenario: Buscar produto existente
+  Scenario: Visualizar produto existente na lista
     Given que estou logado no sistema
-    And eu estou na página de produtos
-    And existe um produto cadastrado via WEB
-    When eu preencho o campo de busca com o nome do produto
-    And eu clico no botão "Pesquisar"
+    And eu estou na página de listagem de produtos
+    And existe o produto "Produto Teste Automacao" cadastrado
     Then eu devo ver o produto na lista de resultados
 
 @CT08
   Scenario: Excluir produto
     Given que estou logado no sistema
-    And eu estou na página de produtos
+    And eu estou na página de listagem de produtos
     And existe o produto "Produto Teste Automacao" cadastrado
     When eu clico no botão "Excluir" do produto
-    And eu confirmo a exclusão
     Then o produto não deve mais aparecer na lista
 
 

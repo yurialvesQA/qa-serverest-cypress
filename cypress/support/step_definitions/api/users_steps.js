@@ -4,7 +4,7 @@ import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
 let userId;
 let userData;
 
-// Given steps
+// Given steps - específicos para usuários
 Given('que tenho acesso à API do Serverest', () => {
   // Verificar se a API está acessível
   cy.apiRequest('GET', '/').then((response) => {
@@ -27,11 +27,12 @@ Given('existe um usuário cadastrado', () => {
   });
 });
 
-// When steps
+// When steps - específicos para usuários - SEM CONDICIONAIS
 When('eu faço uma requisição POST para {string}', (endpoint) => {
+  const timestamp = Date.now();
   userData = {
     nome: 'João',
-    email: 'joao@teste.com',
+    email: `joao${timestamp}@teste.com`,
     password: '123456',
     administrador: 'true'
   };
@@ -39,45 +40,25 @@ When('eu faço uma requisição POST para {string}', (endpoint) => {
   cy.apiRequest('POST', endpoint, userData).as('apiResponse');
 });
 
-When('eu envio os dados do usuário:', (dataTable) => {
-  const user = dataTable.hashes()[0];
-  userData = {
-    nome: user.nome,
-    email: user.email,
-    password: user.password,
-    administrador: user.administrador === 'true'
-  };
-  
-  cy.apiRequest('POST', '/usuarios', userData).as('apiResponse');
-});
-
 When('eu faço uma requisição GET para {string}', (endpoint) => {
-  const finalEndpoint = endpoint.replace('{id}', userId);
-  cy.apiRequest('GET', finalEndpoint).as('apiResponse');
+  if (endpoint === '/usuarios/{id}') {
+    const finalEndpoint = endpoint.replace('{id}', userId);
+    cy.apiRequest('GET', finalEndpoint).as('apiResponse');
+  } else {
+    cy.apiRequest('GET', endpoint).as('apiResponse');
+  }
 });
 
 When('eu faço uma requisição PUT para {string}', (endpoint) => {
   const finalEndpoint = endpoint.replace('{id}', userId);
+  const timestamp = Date.now();
   userData = {
     nome: 'João',
-    email: 'joao.novo@teste.com',
+    email: `joao.novo${timestamp}@teste.com`,
     password: '654321',
     administrador: 'false'
   };
   
-  cy.apiRequest('PUT', finalEndpoint, userData).as('apiResponse');
-});
-
-When('eu envio os dados atualizados:', (dataTable) => {
-  const user = dataTable.hashes()[0];
-  userData = {
-    nome: user.nome,
-    email: user.email,
-    password: user.password,
-    administrador: user.administrador === 'true'
-  };
-  
-  const finalEndpoint = `/usuarios/${userId}`;
   cy.apiRequest('PUT', finalEndpoint, userData).as('apiResponse');
 });
 
@@ -86,7 +67,34 @@ When('eu faço uma requisição DELETE para {string}', (endpoint) => {
   cy.apiRequest('DELETE', finalEndpoint).as('apiResponse');
 });
 
-// Then steps
+When('eu envio os dados do usuário:', (dataTable) => {
+  const user = dataTable.hashes()[0];
+  const timestamp = Date.now();
+  userData = {
+    nome: user.nome,
+    email: `${user.email.split('@')[0]}${timestamp}@${user.email.split('@')[1]}`,
+    password: user.password,
+    administrador: user.administrador
+  };
+  
+  cy.apiRequest('POST', '/usuarios', userData).as('apiResponse');
+});
+
+When('eu envio os dados atualizados:', (dataTable) => {
+  const user = dataTable.hashes()[0];
+  const timestamp = Date.now();
+  userData = {
+    nome: user.nome,
+    email: `${user.email.split('@')[0]}${timestamp}@${user.email.split('@')[1]}`,
+    password: user.password,
+    administrador: user.administrador
+  };
+  
+  const finalEndpoint = `/usuarios/${userId}`;
+  cy.apiRequest('PUT', finalEndpoint, userData).as('apiResponse');
+});
+
+// Then steps - específicos para usuários
 Then('eu devo receber status code {int}', (statusCode) => {
   cy.get('@apiResponse').then((response) => {
     expect(response.status).to.eq(statusCode);
@@ -125,14 +133,15 @@ Then('o usuário deve ter nome, email e administrador', () => {
 
 Then('eu devo receber uma lista de usuários', () => {
   cy.get('@apiResponse').then((response) => {
-    expect(response.body).to.be.an('array');
-    expect(response.body.length).to.be.greaterThan(0);
+    expect(response.body).to.have.property('usuarios');
+    expect(response.body.usuarios).to.be.an('array');
+    expect(response.body.usuarios.length).to.be.greaterThan(0);
   });
 });
 
 Then('cada usuário deve ter id, nome, email e administrador', () => {
   cy.get('@apiResponse').then((response) => {
-    response.body.forEach(user => {
+    response.body.usuarios.forEach(user => {
       expect(user).to.have.property('_id');
       expect(user).to.have.property('nome');
       expect(user).to.have.property('email');

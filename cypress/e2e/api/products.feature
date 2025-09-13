@@ -39,7 +39,7 @@ Feature: API de Produtos
     And eu estou autenticado como administrador
     And existe um produto cadastrado via API
     When eu faço uma requisição PUT para "/produtos/{id}"
-    And eu envio os dados atualizados:
+    And eu envio os dados atualizados do produto:
       | nome           | preco | descricao              | quantidade | imagem |
       | Produto Editado| 14999 | Produto editado via API| 20         | img2.jpg|
     Then eu devo receber status code 200

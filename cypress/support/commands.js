@@ -28,3 +28,25 @@ Cypress.Commands.add('cleanupTestData', () => {
   cy.clearCookies();
   cy.clearLocalStorage();
 });
+
+// Comando para requisições de API
+Cypress.Commands.add('apiRequest', (method, endpoint, body = null, headers = {}) => {
+  const baseUrl = 'https://serverest.dev';
+  const url = endpoint.startsWith('/') ? `${baseUrl}${endpoint}` : `${baseUrl}/${endpoint}`;
+  
+  const requestOptions = {
+    method: method,
+    url: url,
+    headers: {
+      'Content-Type': 'application/json',
+      ...headers
+    },
+    failOnStatusCode: false
+  };
+
+  if (body && (method === 'POST' || method === 'PUT')) {
+    requestOptions.body = body;
+  }
+
+  return cy.request(requestOptions);
+});

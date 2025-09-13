@@ -7,6 +7,12 @@ Given('eu estou na página de produtos', () => {
   cy.url().should('include', '/cadastrarprodutos');
 });
 
+// Novo step para navegar para página de listagem de produtos
+Given('eu estou na página de listagem de produtos', () => {
+  cy.visit('/admin/listarprodutos');
+  cy.url().should('include', '/listarprodutos');
+});
+
 Given('existe um produto cadastrado via WEB', () => {
   // Primeiro fazer login para obter token
   cy.request({
@@ -100,11 +106,7 @@ When('eu preencho a quantidade {string}', (quantity) => {
   });
 });
 
-When('eu preencho o campo de busca com o nome do produto', () => {
-  // Garantir que estamos na página de listagem
-  cy.visit('/admin/listarprodutos');
-  cy.get('input[type="search"], input[placeholder*="buscar"]').first().type('Produto Teste');
-});
+// Step removido - não existe campo de busca na página de listagem
 
 When('eu clico no botão {string} do produto', (action) => {
   if (action === 'Editar') {
@@ -124,9 +126,7 @@ When('eu altero o preço para {string}', (newPrice) => {
 });
 
 
-When('eu confirmo a exclusão', () => {
-  cy.get('button:contains("Confirmar"), button:contains("Sim")').first().click();
-});
+// Step removido - não existe confirmação, a exclusão é direta
 
 When('eu clico no botão {string} sem preencher os campos', (buttonText) => {
   if (buttonText === 'Cadastrar') {
@@ -142,7 +142,7 @@ Then('o produto deve aparecer na lista', () => {
 });
 
 Then('eu devo ver o produto na lista de resultados', () => {
-  cy.get('body').should('contain.text', 'Produto Teste');
+  cy.get('body').should('contain.text', 'Produto Teste Automacao');
 });
 
 Then('o produto deve ter o novo preço', () => {
