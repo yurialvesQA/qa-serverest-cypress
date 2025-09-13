@@ -1,0 +1,44 @@
+{
+  "name": "qa-serverest-cypress",
+  "version": "1.0.0",
+  "description": "Automação de testes E2E e API para Serverest usando Cypress com BDD",
+  "main": "index.js",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:web": "cypress run --spec 'cypress/e2e/web/**/*.feature'",
+    "cy:run:api": "cypress run --spec 'cypress/e2e/api/**/*.feature'",
+    "test:web": "cypress run --spec 'cypress/e2e/web/**/*.feature' --headless",
+    "test:api": "cypress run --spec 'cypress/e2e/api/**/*.feature' --headless",
+    "test:all": "cypress run --headless"
+  },
+  "keywords": [
+    "cypress",
+    "e2e",
+    "api-testing",
+    "bdd",
+    "cucumber",
+    "javascript",
+    "serverest"
+  ],
+  "author": "Yuri Alves QA",
+  "license": "MIT",
+  "devDependencies": {
+    "@cypress/browserify-preprocessor": "^3.0.2",
+    "browserify": "^17.0.0",
+    "cypress": "^13.6.0"
+  },
+  "cypress-cucumber-preprocessor": {
+    "nonGlobalStepDefinitions": false,
+    "stepDefinitions": "cypress/support/step_definitions/",
+    "cucumberJson": {
+      "generate": true,
+      "outputFolder": "cypress/cucumber-json",
+      "filePrefix": "",
+      "fileSuffix": ".cucumber"
+    }
+  },
+  "dependencies": {
+    "cypress-cucumber-preprocessor": "^4.3.1"
+  }
+}
