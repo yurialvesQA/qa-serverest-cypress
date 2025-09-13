@@ -8,28 +8,26 @@ Feature: API de Produtos
   Scenario: Cadastrar novo produto via API
     Given que tenho acesso à API do Serverest
     And eu estou autenticado como administrador
-    When eu faço uma requisição POST para "/produtos"
-    And eu envio os dados do produto:
-      | nome        | preco | descricao           | quantidade | imagem |
-      | Produto API | 9999  | Produto via API     | 10         | img.jpg|
-    Then eu devo receber status code 201
-    And eu devo receber a mensagem "Cadastro realizado com sucesso"
+    When eu cadastro um novo produto
+    Then eu devo receber status code 201 para produtos
+    And eu devo receber a mensagem "Cadastro realizado com sucesso" para produtos
     And o produto deve ter um ID gerado
 
   @CT17
   Scenario: Buscar produto por ID
     Given que tenho acesso à API do Serverest
+    And eu estou autenticado como administrador
     And existe um produto cadastrado via API
-    When eu faço uma requisição GET para "/produtos/{id}"
-    Then eu devo receber status code 200
+    When eu busco o produto por ID
+    Then eu devo receber status code 200 para produtos
     And eu devo receber os dados do produto
     And o produto deve ter nome, preço, descrição e quantidade
 
   @CT18
   Scenario: Listar todos os produtos
     Given que tenho acesso à API do Serverest
-    When eu faço uma requisição GET para "/produtos"
-    Then eu devo receber status code 200
+    When eu listo todos os produtos
+    Then eu devo receber status code 200 para produtos
     And eu devo receber uma lista de produtos
     And cada produto deve ter id, nome, preço, descrição e quantidade
 
@@ -50,6 +48,6 @@ Feature: API de Produtos
     Given que tenho acesso à API do Serverest
     And eu estou autenticado como administrador
     And existe um produto cadastrado via API
-    When eu faço uma requisição DELETE para "/produtos/{id}"
-    Then eu devo receber status code 200
-    And eu devo receber a mensagem "Registro excluído com sucesso"
+    When eu excluo o produto
+    Then eu devo receber status code 200 para produtos
+    And eu devo receber a mensagem "Registro excluído com sucesso" para produtos
