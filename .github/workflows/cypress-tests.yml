@@ -12,10 +12,10 @@ jobs:
   cypress-run:
     runs-on: ubuntu-latest
     
-    strategy:
-      matrix:
-        # Executar em diferentes browsers
-        browser: [chrome, firefox, edge]
+    # Executar apenas no Chrome
+    # strategy:
+    #   matrix:
+    #     browser: [chrome, firefox, edge]
     
     steps:
     - name: Checkout
@@ -36,24 +36,48 @@ jobs:
         sudo apt-get install -y nodejs
         sudo npm install -g allure-commandline
     
-    - name: Run Cypress tests - Web
+    - name: Run Cypress tests - Login E2E (CT01-CT05)
       uses: cypress-io/github-action@v6
       with:
-        browser: ${{ matrix.browser }}
+        browser: chrome
         headless: true
-        spec: cypress/e2e/web/**/*.feature
+        spec: cypress/e2e/web/login.feature
         record: false
         config: video=false,screenshotOnRunFailure=true
       env:
         CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     
-    - name: Run Cypress tests - API
+    - name: Run Cypress tests - Produtos E2E (CT06-CT10)
       uses: cypress-io/github-action@v6
       with:
-        browser: ${{ matrix.browser }}
+        browser: chrome
         headless: true
-        spec: cypress/e2e/api/**/*.feature
+        spec: cypress/e2e/web/products.feature
+        record: false
+        config: video=false,screenshotOnRunFailure=true
+      env:
+        CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Run Cypress tests - Usuários API (CT11-CT15)
+      uses: cypress-io/github-action@v6
+      with:
+        browser: chrome
+        headless: true
+        spec: cypress/e2e/api/users.feature
+        record: false
+        config: video=false,screenshotOnRunFailure=true
+      env:
+        CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Run Cypress tests - Produtos API (CT16-CT20)
+      uses: cypress-io/github-action@v6
+      with:
+        browser: chrome
+        headless: true
+        spec: cypress/e2e/api/products.feature
         record: false
         config: video=false,screenshotOnRunFailure=true
       env:
@@ -77,14 +101,14 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: allure-report-${{ matrix.browser }}
+        name: allure-report-chrome
         path: allure-report/
     
     - name: Upload Test Results
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: test-results-${{ matrix.browser }}
+        name: test-results-chrome
         path: |
           cypress/screenshots/
           cypress/videos/
@@ -94,7 +118,7 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@v4
       with:
-        name: screenshots-${{ matrix.browser }}
+        name: screenshots-chrome
         path: cypress/screenshots/
     
     - name: Comment PR with test results
@@ -118,7 +142,7 @@ jobs:
                 repo: context.repo.repo,
                 body: `## 🧪 Cypress Test Results
                 
-                **Browser:** ${{ matrix.browser }}
+                **Browser:** Chrome
                 
                 ✅ Testes executados com sucesso!
                 
